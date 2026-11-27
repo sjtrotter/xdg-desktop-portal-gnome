@@ -30,7 +30,7 @@ static XccUiId chosen_id;
 static uint64_t chosen_revision, chosen_candidate;
 
 /* Capture chooser consent at the test executable's SDK boundary. */
-void
+XccUiReply
 xcc_choose (XccContext *value, XccUiId id, uint64_t revision, uint64_t candidate)
 {
   g_assert_true (value == context);
@@ -38,6 +38,7 @@ xcc_choose (XccContext *value, XccUiId id, uint64_t revision, uint64_t candidate
   chosen_id = id;
   chosen_revision = revision;
   chosen_candidate = candidate;
+  return XCC_UI_REPLY_ACCEPTED;
 }
 
 void
@@ -55,18 +56,20 @@ __wrap_xcc_context_release_ui (XccContext *value)
   ui_holds--;
 }
 
-void
+XccUiReply
 __wrap_xcc_pin_ready (XccContext *value, XccUiId id)
 {
+  return XCC_UI_REPLY_ACCEPTED;
 }
 
-void
+XccUiReply
 __wrap_xcc_pin_submit (XccContext *value, XccUiId id, XccSecret *secret)
 {
   g_assert_true (value == context);
   g_assert_nonnull (secret);
   submissions++;
   xcc_secret_free (secret);
+  return XCC_UI_REPLY_ACCEPTED;
 }
 
 void
